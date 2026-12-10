@@ -60,6 +60,7 @@ depends: [
   "lwt_ppx" {>= "1.2.2"}
   "mimic" {>= "0.0.5"}
   "mirage-time"
+  "ocaml" {>= "4.13.0"}
   "rresult"
   "tcpip"
   "tls-mirage"
