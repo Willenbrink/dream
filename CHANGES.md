@@ -8,9 +8,9 @@ Dream 2.0 adds security hardening, request body limits, caching validators and c
 - **Breaking:** Route patterns with duplicate parameter names are rejected when the router is built (#484).
 - **Breaking:** `Dream.with_site_prefix` was somewhat broken, especially in combination with wildcards. Now it stores a separate site prefix, automatically uses it for the default cookie path and prepends it to root-relative `Location` headers, and leaves wildcard prefixes alone. Use `Dream.site_prefix` when generating URLs for response bodies (#444).
 - `Dream.static` accepts `GET` and `HEAD`, emits a content-derived `ETag` and `Last-Modified`, and may answer with `304 Not Modified`. It does not emit `Cache-Control`; freshness policy is left to the application (#454, #462, #483, #487).
-- **Breaking:** Empty request paths (`""`) are normalized to `"/"` (#464).
+- Empty request paths (`""`) are normalized to `"/"` (#464).
 - `Dream.serve` now ignores `SIGPIPE` by default, like `Dream.run` already did. Both accept `~ignore_sigpipe:false` to opt out of the process-wide handler (#429).
-- **Breaking:** The bundled GraphiQL page loads JavaScript and CSS from esm.sh at runtime, and GraphiQL was updated to 6.x with local storage scoped by endpoint and default query. Deployments that restrict network access or set a Content Security Policy may need to allow esm.sh (#465, #466).
+- The bundled GraphiQL page loads JavaScript and CSS from esm.sh at runtime, and GraphiQL was updated to 6.x with local storage scoped by endpoint and default query. Deployments that restrict network access or set a Content Security Policy may need to allow esm.sh (#465, #466).
 - Add `Dream.trailing_slash` middleware with `Strict`, `Drop`, `Append`, `Redirect_drop`, and `Redirect_append` policies (#463).
 - Allow choosing the sub-log of `Dream.logger` with `?log` (#424), and let debug messages follow the initialized log level (#425).
 - Use ISO 8601 / RFC 3339 timestamps in server logs (#394).
@@ -31,7 +31,7 @@ Dream 2.0 adds security hardening, request body limits, caching validators and c
 - Keep all path components of a request target that begins with `//`, instead of letting `Uri` read the first component as a host and drop it (#449).
 
 ### Packaging, docs, and CI
-- Require OCaml >= 4.13 (#459) and Dune >= 3.22 for the new cram tests (#396).
+- **Breaking:** Require OCaml >= 4.13 (#459) and Dune >= 3.22 for the new cram tests (#396).
 - Clean up dependencies, dropping `cstruct` (#445) and `emile` (#450) and build the GraphiQL page without `Str` (#446).
 - Remove ReScript example as ReScript 12 no longer supports `.ml` files (#447).
 - Add a cram test suite covering the examples (#396, #442, #469), expect tests (#485, #493), and comparative tests imported from other HTTP implementations' test suites (#478).
