@@ -1,30 +1,22 @@
 # 2.0.0
 
-Dream 2.0 adds security hardening, request body limits, caching validators and conditional requests for static files, a trailing-slash middleware, and automatic `HEAD` handling. It also changes some defaults and observable behavior, so review the migration notes below.
+Dream 2.0 adds security hardening, request body limits, caching validators and conditional requests for static files, a trailing-slash middleware, and automatic `HEAD` handling. It also changes some defaults and observable behavior. Entries marked **Breaking:** may require code changes.
 
-### Behavior changes and migration
-- `Dream.run` and `Dream.serve` enforce a 10 MiB request body limit by default. Pass a larger `~max_body_size`, or `~max_body_size:max_int` to disable the limit.
-- `Dream.router` sends `HEAD` requests to matching `GET` routes. Applications that relied on `HEAD` returning 404 must add explicit `Dream.head` routes.
-- Route patterns with duplicate parameter names are rejected when the router is built (#484).
-- `Dream.with_site_prefix` stores a separate site prefix, uses it for the default cookie path and for root-relative `Location` headers, and leaves wildcard prefixes alone. Use `Dream.site_prefix` when generating URLs for response bodies.
-- `Dream.static` accepts only `GET` and `HEAD`, emits validators, and may answer with `304 Not Modified`. It no longer emits `Cache-Control`.
-- Empty request paths (`""`) are normalized to `"/"` (#464).
-- `Dream.run` ignores `SIGPIPE` unless `~ignore_sigpipe:false` is passed.
-- The bundled GraphiQL page loads JavaScript and CSS from esm.sh at runtime. Deployments that restrict network access or set a Content Security Policy may need to allow esm.sh.
-
-### Additions and improvements
-- Add `Dream.body_size_limit`, and `~max_body_size` to `Dream.run`, `Dream.serve` (#456, #461).
+### Changes and improvements
+- **Breaking:** `Dream.run` and `Dream.serve` enforce a 10 MiB request body limit by default. Pass a larger `~max_body_size`, or `~max_body_size:max_int` to disable it. The limit is implemented by `Dream.body_size_limit`, which is also available as middleware (#456, #461).
+- **Breaking:** `Dream.router` sends `HEAD` requests to matching `GET` routes, while explicit `Dream.head` routes keep precedence. Applications that relied on `HEAD` returning 404 must add explicit `Dream.head` routes (#460).
+- **Breaking:** Route patterns with duplicate parameter names are rejected when the router is built (#484).
+- **Breaking:** `Dream.with_site_prefix` was somewhat broken, especially in combination with wildcards. Now it stores a separate site prefix, automatically uses it for the default cookie path and prepends it to root-relative `Location` headers, and leaves wildcard prefixes alone. Use `Dream.site_prefix` when generating URLs for response bodies (#444).
+- **Breaking:** `Dream.static` accepts only `GET` and `HEAD`, emits a content-derived `ETag` and `Last-Modified`, and may answer with `304 Not Modified`. It no longer emits `Cache-Control` (#454, #462, #483, #487).
+- **Breaking:** Empty request paths (`""`) are normalized to `"/"` (#464).
+- **Breaking:** `Dream.run` ignores `SIGPIPE` unless `~ignore_sigpipe:false` is passed (#429).
+- **Breaking:** The bundled GraphiQL page loads JavaScript and CSS from esm.sh at runtime, and GraphiQL was updated to 6.x with local storage scoped by endpoint and default query. Deployments that restrict network access or set a Content Security Policy may need to allow esm.sh (#465, #466).
 - Add `Dream.trailing_slash` middleware with `Strict`, `Drop`, `Append`, `Redirect_drop`, and `Redirect_append` policies (#463).
-- Add caching validators and conditional requests to `Dream.static`: `Dream.from_filesystem` emits a content-derived `ETag` and `Last-Modified`, and `Dream.static` answers matching requests with `304 Not Modified` (#454, #462, #483, #487).
-- Answer `HEAD` requests from matching `GET` routes, while explicit `Dream.head` routes keep precedence (#460).
-- Add `Dream.site_prefix`, keep site and wildcard prefixes separate, and use the site prefix for default cookie paths and root-relative `Location` headers (#444).
-- Ignore `SIGPIPE` while serving with `~ignore_sigpipe:true`. On by default (#429).
 - Allow choosing the sub-log of `Dream.logger` with `?log` (#424), and let debug messages follow the initialized log level (#425).
 - Use ISO 8601 / RFC 3339 timestamps in server logs (#394).
 - Use `DREAM_PORT` as the default port when `~port` is not passed (#456, #461).
 - Accept tab-indented EML templates (#427).
 - Improve performance when using EML templates (#397).
-- Update GraphiQL to 6.x and scope its local storage by endpoint and default query (#465, #466).
 - `Dream.split_target` gives `/` for an absolute-form target with an empty path, such as `http://h`, and `""` for an authority-form target, such as `www.example.com:80`, which has no path (#479).
 
 ### Security fixes
